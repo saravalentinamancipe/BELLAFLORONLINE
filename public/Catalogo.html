@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - Bella Flor</title>
+    <style>
+        body { font-family: 'Century Gothic', sans-serif; margin: 0; padding: 0; background: #fff; color: #333; }
+        .Titulo { width: 400px; height: auto; margin-top: 15px; margin-left: 200px; }
+        nav { position: absolute; top: 40px; right: 20px; font-size: 18px; }
+        nav ul { list-style: none; display: flex; margin: 0; padding: 0; }
+        nav li { margin-left: 20px; }
+        nav a { text-decoration: none; color: #D4AF37; font-weight: bold; }
+        h1 { color: #D4AF37; font-size: 28px; margin-top: -5px; margin-left: 250px; }
+        .buscador { text-align: center; margin: 25px 0; }
+        .buscador input { width: 320px; padding: 10px 16px; border: 1px solid #D4AF37; border-radius: 20px; font-size: 16px; }
+        .banner { width: 100%; height: auto; display: block; }
+        .Catalogo { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; padding: 20px; }
+        .card { width: 240px; text-align: center; padding: 10px; }
+        .card img { width: 100%; height: auto; }
+        .card h3 { font-size: 16px; margin: 8px 0; }
+        .precio { font-size: 20px; margin: 6px 0 12px; }
+        button { background-color: #D4AF37; color: white; border: none; padding: 12px 20px; font-weight: bold; cursor: pointer; }
+        #mensaje { text-align: center; color: #888; padding: 30px; }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="img/Titulo Bella Flor.png" alt="Titulo" class="Titulo">
+        <h1>Catalogo de productos</h1>
+        <nav>
+            <ul>
+                <li><a href="Paginaprincipal.html">Inicio</a></li>
+                <li><a href="Catalogo.html">Catalogo</a></li>
+                <li><a href="Carrito.html">Carrito</a></li>
+                <li><a href="Contacto.html">Contacto</a></li>
+<li><a href="Login.html" id="enlaceSesion">Ingresar</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="buscador">
+        <input type="text" id="buscador" placeholder="Buscar productos...">
+    </div>
+
+    <p id="mensaje"></p>
+    <main id="contenido"></main>
+
+    <script>
+        const contenedor = document.getElementById('contenido');
+        const mensaje = document.getElementById('mensaje');
+        const buscador = document.getElementById('buscador');
+        let categorias = [];
+
+        // Da formato de pesos colombianos al precio
+        function formatoPrecio(numero) {
+            return '$' + numero.toLocaleString('es-CO') + ' COP';
+        }
+
+        // Crea la tarjeta de un producto
+        function crearTarjeta(producto) {
+            const tarjeta = document.createElement('div');
+            tarjeta.className = 'card';
+
+            const imagen = document.createElement('img');
+            imagen.src = producto.imagen;
+            imagen.alt = producto.nombre;
+
+            const nombre = document.createElement('h3');
+            nombre.textContent = producto.nombre;
+
+            const precio = document.createElement('p');
+            precio.className = 'precio';
+            precio.textContent = formatoPrecio(producto.precio);
+
+            const boton = document.createElement('button');
+            boton.textContent = 'Añadir al carrito';
+            boton.addEventListener('click', () => {
+                agregarAlCarrito(producto.nombre, producto.precio, producto.imagen);
+            });
+
+            tarjeta.append(imagen, nombre, precio, boton);
+            return tarjeta;
+        }
+
+        // Dibuja el catálogo agrupado por categoría
+        function mostrar(productos) {
+            contenedor.innerHTML = '';
+            mensaje.textContent = productos.length === 0 ? 'No se encontraron productos.' : '';
+            categorias.forEach((categoria) => {
+                const lista = productos.filter((item) => item.categoria === categoria.id);
+                if (lista.length === 0) {
+                    return;
+                }
+                const banner = document.createElement('img');
+                banner.src = categoria.banner;
+                banner.alt = categoria.nombre;
+                banner.className = 'banner';
+                banner.id = categoria.ancla;
+
+                const grupo = document.createElement('div');
+                grupo.className = 'Catalogo';
+                lista.forEach((producto) => grupo.appendChild(crearTarjeta(producto)));
+
+                contenedor.append(banner, grupo);
+            });
+        }
+
+        // Pide los productos a la API (con el texto del buscador)
+        async function cargar(texto) {
+            try {
+                const respuesta = await fetch('/api/productos?buscar=' + encodeURIComponent(texto || ''));
+                mostrar(await respuesta.json());
+            } catch (error) {
+                contenedor.innerHTML = '';
+                mensaje.textContent = 'No se pudo cargar el catálogo. Verifique que el servidor esté encendido.';
+            }
+        }
+
+        // Al abrir la página: carga categorías y productos
+        async function iniciar() {
+            try {
+                const respuesta = await fetch('/api/categorias');
+                categorias = await respuesta.json();
+            } catch (error) {
+                categorias = [];
+            }
+            await cargar('');
+            // Si la dirección trae un ancla (por ejemplo #ramos), baja hasta ella
+            if (location.hash) {
+                const destino = document.getElementById(location.hash.slice(1));
+                if (destino) {
+                    destino.scrollIntoView();
+                }
+            }
+        }
+
+        buscador.addEventListener('input', () => cargar(buscador.value));
+
+        // Guarda el producto en el carrito (localStorage)
+        function agregarAlCarrito(nombre, precio, img) {
+            const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+            const existente = carrito.find((item) => item.nombre === nombre);
+            if (existente) {
+                existente.cantidad += 1;
+            } else {
+                carrito.push({ nombre: nombre, precio: precio, img: img, cantidad: 1 });
+            }
+            localStorage.setItem('carrito', JSON.stringify(carrito));
+            alert('Producto agregado al carrito 🛒');
+        }
+
+        iniciar();
+    </script>
+    <script src="js/sesion.js"></script>
+</body>
+</html>

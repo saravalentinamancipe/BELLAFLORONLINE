@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingresar - Bella Flor</title>
+  <style>
+    body { font-family: 'Century Gothic', sans-serif; margin: 0; background: #f5f5f5; }
+    header { background: white; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h1 { color: #D4AF37; text-align: center; margin: 0 0 10px; }
+    nav ul { list-style: none; display: flex; justify-content: center; gap: 25px; margin: 0; padding: 0; }
+    nav a { text-decoration: none; color: #D4AF37; font-weight: bold; }
+    .contenedor { width: 90%; max-width: 900px; margin: 30px auto; display: flex; gap: 30px; flex-wrap: wrap; }
+    .caja { flex: 1; min-width: 280px; background: white; padding: 25px; border-radius: 20px; }
+    .caja h2 { color: #D4AF37; margin-top: 0; }
+    .campo { width: 100%; padding: 10px; margin: 6px 0 14px; box-sizing: border-box; border: 1px solid #ddd; border-radius: 8px; }
+    button { width: 100%; background: #D4AF37; color: white; border: none; padding: 12px; cursor: pointer; border-radius: 10px; font-size: 16px; }
+    .aviso { margin-top: 12px; padding: 10px; border-radius: 10px; display: none; }
+    .error { background: #fde8e8; color: #9b1c1c; }
+    .exito { background: #e6f4ea; color: #1e6b34; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Mi cuenta</h1>
+  <nav>
+    <ul>
+      <li><a href="Paginaprincipal.html">Inicio</a></li>
+      <li><a href="Catalogo.html">Catalogo</a></li>
+      <li><a href="Carrito.html">Carrito</a></li>
+      <li><a href="Contacto.html">Contacto</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="contenedor">
+  <div class="caja">
+    <h2>Iniciar sesión</h2>
+    <label>Correo:</label>
+    <input type="email" id="loginCorreo" class="campo">
+    <label>Contraseña:</label>
+    <input type="password" id="loginContrasena" class="campo">
+    <button id="botonLogin">Ingresar</button>
+    <div class="aviso" id="avisoLogin"></div>
+  </div>
+
+  <div class="caja">
+    <h2>Crear cuenta</h2>
+    <label>Nombre completo:</label>
+    <input type="text" id="regNombre" class="campo">
+    <label>Correo:</label>
+    <input type="email" id="regCorreo" class="campo">
+    <label>Contraseña (mínimo 6 caracteres):</label>
+    <input type="password" id="regContrasena" class="campo">
+    <button id="botonRegistro">Registrarme</button>
+    <div class="aviso" id="avisoRegistro"></div>
+  </div>
+</div>
+
+<script>
+  // Muestra un mensaje en la caja indicada
+  function mostrar(elemento, texto, tipo) {
+    elemento.textContent = texto;
+    elemento.className = 'aviso ' + tipo;
+    elemento.style.display = 'block';
+  }
+
+  // Envía los datos de inicio de sesión y guarda el token
+  async function iniciarSesion(correo, contrasena, aviso) {
+    try {
+      const respuesta = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ correo: correo, contrasena: contrasena })
+      });
+      const datos = await respuesta.json();
+      if (!respuesta.ok) {
+        mostrar(aviso, datos.mensaje, 'error');
+        return;
+      }
+      localStorage.setItem('token', datos.token);
+      localStorage.setItem('usuarioNombre', datos.nombre);
+      window.location.href = 'Paginaprincipal.html';
+    } catch (error) {
+      mostrar(aviso, 'No se pudo conectar con el servidor.', 'error');
+    }
+  }
+
+  document.getElementById('botonLogin').addEventListener('click', () => {
+    iniciarSesion(
+      document.getElementById('loginCorreo').value,
+      document.getElementById('loginContrasena').value,
+      document.getElementById('avisoLogin')
+    );
+  });
+
+  document.getElementById('botonRegistro').addEventListener('click', async () => {
+    const aviso = document.getElementById('avisoRegistro');
+    const correo = document.getElementById('regCorreo').value;
+    const contrasena = document.getElementById('regContrasena').value;
+    try {
+      const respuesta = await fetch('/api/registro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre: document.getElementById('regNombre').value, correo: correo, contrasena: contrasena })
+      });
+      const datos = await respuesta.json();
+      if (!respuesta.ok) {
+        mostrar(aviso, datos.mensaje, 'error');
+        return;
+      }
+      // Cuenta creada: inicia sesión automáticamente
+      iniciarSesion(correo, contrasena, aviso);
+    } catch (error) {
+      mostrar(aviso, 'No se pudo conectar con el servidor.', 'error');
+    }
+  });
+</script>
+</body>
+</html>

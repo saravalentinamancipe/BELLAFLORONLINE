@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta description="Sorprende con hermosos arreglos florales en Bogotá. En Bella Flor encuentras ramos, detalles y envíos a domicilio rápidos y confiables.">
+  <meta kw="flores, arreglos florales, floristeria, ramos de flores, detalles con flores, regalos con flores, arreglos florales bogota, flores para cumpleaños, flores para aniversario, ramos para mi novia, ">
+  <meta:viewport content="width=device-width, initial-scale=1.0"> </meta:viewport>
+  <title>Document</title>
+</head>
+ <style>
+    body {
+      font-family: 'Century Gothic', "Century Gothic";
+      margin: 0;
+      padding: 0;
+      background-color:#fff;
+      color: #333;
+    }
+
+    header {
+      position: relative;
+      padding: 20px;
+    }
+
+    /* Contenedor del banner */
+    .banner {
+      display: flex;
+      justify-content: center; 
+      align-items: center;     
+      gap: 40px;               /* espacio entre logo y título */
+    }
+
+    .logo {
+      width: 100px;  /* tamaño del logo circular */
+      height: auto;
+      margin-right: 50px;  /* la mueve a la derecha */
+      margin-top: -800px;
+    }
+
+    .Titulo {
+      width: 400px;  /* tamaño del título horizontal */
+      height: auto;
+      margin-top: 150px;
+    }
+
+   
+    nav {
+      position: absolute;
+      top: 40px;
+      right: 20px;
+      font-size: 18px;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav li {
+      margin-left: 20px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #D4AF37;
+      font-weight: bold;
+    }
+    .frase{
+      width: 100%;
+      height: auto;
+      display: block;
+      margin-top: -20px;
+    }
+    .BotonCatalogo{
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .BotonCatalogo:hover{
+      transform: scale(1.05); /* Boton clickeable*/
+    }
+
+    .Contenedor{
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      padding: 20px;
+    }
+
+    .opcion{
+      width: 300px;
+    }
+
+    .opcion img{
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .buscasregalo {
+      color: #D4AF37;
+      font-size: 18px;
+      margin-top: 200px
+    }
+    h2{
+      color: #D4AF37;
+      font-size: 28px;
+      margin-top: -5px;
+      text-align: center;
+    }
+    .elegirnos{
+      color: #D4AF37;
+      font-size: 18px;
+      margin-top:200px ;
+    }
+    .ventaja{
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      padding: 20px;
+    }
+    .ventajas{
+      width: 300px;
+    }
+    .ventajas img{
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    
+
+  </style>
+</head>
+<body>
+  <header>
+    <!-- Banner con logo y título -->
+    <div style="text-align: left; margin-top: -200px;">
+      <img src="img/Logo Bella Flor.png" alt="Logo Bella Flor " class="logo" width="15%">
+    </div>
+
+    <div style="text-align: center;">
+       <img src="img/Titulo Bella Flor.png" alt="Titulo Bella Flor" class="Titulo" width="20%"> 
+       <img src="img/frase.png" alt="Frase" class="frase">
+    </div>
+
+
+    <!-- Navegación -->
+    <nav>
+      <h4>
+      <ul>
+        <li><a href="Paginaprincipal.html">Inicio</a></li>
+        <li><a href="Catalogo.html">Catalogo</a></li>
+        <li><a href="#">Carrito</a></li>
+        <li><a href="Contacto.html">Contacto</a></li>
+<li><a href="Login.html" id="enlaceSesion">Ingresar</a></li>
+      </ul>
+      </h4>
+    </nav>
+  </header>
+
+  <main>
+  <div style="text-align: center;">
+  <a href="Catalogo.html">
+    <img src="img/vercatalogo.png" alt="Ver Catalogo" class="BotonCatalogo">
+  </a>
+  </div>
+    
+    
+    <section class="buscasregalo", style="text-align: center;">
+      <h2>Encuentra el detalle perfecto</h2>
+     </section>
+    
+   <div class="Contenedor">
+      <div class="opcion">
+        <a href="Catalogo.html#ramos">
+        <img src="img/ramost.png" alt="ramost" >
+        </a>
+      </div>
+
+      <div class="opcion">
+        <a href="Catalogo.html#Floresylicor">
+        <img src="img/floresylicorest.png" alt="Flores y licores">
+        </a>
+      </div>
+
+      <div class="opcion">
+        <a href="Catalogo.html#coleccionBF">
+        <img src="img/colecciont.png" alt="Coleccion Bella Flor">
+        </a>
+      </div>
+      </div>
+
+      <section class="elegirnos", style="text-align: center;">
+      <h2>Por que elegirnos</h2>
+     </section>
+     
+     <div class="ventaja">
+<div class="ventajas">
+<img src="img/ventaja01.png" alt="ventaja 01">
+</div>
+
+<div class="ventajas">
+<img src="img/ventaja02.png" alt="ventaja 02">
+</div>
+
+<div class="ventajas">
+<img src="img/ventaja03.png" alt="ventaja 03">
+</div>
+     </div>
+  <br> 
+  <script src="js/sesion.js"></script>
+</body>
+</html>
+
+
+
+
+

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito - Bella Flor</title>
+  <style>
+    body { font-family: 'Century Gothic', sans-serif; margin: 0; padding: 0; background: #f5f5f5; }
+    header { background: white; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h1 { color: #D4AF37; text-align: center; margin: 0 0 10px; }
+    nav ul { list-style: none; display: flex; justify-content: center; gap: 25px; margin: 0; padding: 0; }
+    nav a { text-decoration: none; color: #D4AF37; font-weight: bold; }
+    .contenedor { width: 90%; margin: 30px auto; display: flex; gap: 30px; flex-wrap: wrap; }
+    .productos { flex: 2; background: white; padding: 20px; border-radius: 20px; }
+    .resumen { flex: 1; background: white; padding: 20px; border-radius: 20px; height: fit-content; min-width: 280px; }
+    .item { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 15px; }
+    .item img { width: 90px; border-radius: 10px; }
+    .info { flex: 1; margin-left: 20px; }
+    .cantidad { width: 60px; padding: 5px; }
+    button { background: #D4AF37; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 10px; }
+    .extras { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
+    .extra { border: 1px solid #ddd; padding: 15px; border-radius: 15px; }
+    .imgExtra { width: 100px; border-radius: 10px; margin-bottom: 10px; }
+    .pagar { width: 100%; margin-top: 20px; font-size: 18px; padding: 15px; }
+    .campo { width: 100%; padding: 10px; margin-top: 8px; box-sizing: border-box; border: 1px solid #ddd; border-radius: 8px; }
+    #aviso { margin-top: 15px; padding: 12px; border-radius: 10px; display: none; }
+    .error { background: #fde8e8; color: #9b1c1c; }
+    .exito { background: #e6f4ea; color: #1e6b34; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Mi carrito 🛒</h1>
+  <nav>
+    <ul>
+      <li><a href="Paginaprincipal.html">Inicio</a></li>
+      <li><a href="Catalogo.html">Catalogo</a></li>
+      <li><a href="Carrito.html">Carrito</a></li>
+      <li><a href="Contacto.html">Contacto</a></li>
+<li><a href="Login.html" id="enlaceSesion">Ingresar</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="contenedor">
+  <div class="productos">
+    <div id="listaCarrito"></div>
+  </div>
+
+  <div class="resumen">
+    <h2>Resumen</h2>
+    <h3>Total: $<span id="total">0</span></h3>
+
+    <label>Nombre completo:</label>
+    <input type="text" id="nombre" class="campo">
+    <label>Teléfono:</label>
+    <input type="tel" id="telefono" class="campo">
+    <label>Dirección de entrega:</label>
+    <input type="text" id="direccion" class="campo">
+    <label>Fecha de entrega:</label>
+    <input type="date" id="fechaEntrega" class="campo">
+
+    <h3>Agrega algo más 💕</h3>
+    <div class="extras" id="extras"></div>
+
+    <button class="pagar" id="confirmar">Confirmar pedido</button>
+    <div id="aviso"></div>
+  </div>
+</div>
+
+<script>
+  const listaCarrito = document.getElementById('listaCarrito');
+  const totalElemento = document.getElementById('total');
+  const aviso = document.getElementById('aviso');
+  const fechaEntrega = document.getElementById('fechaEntrega');
+  let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+
+  // La fecha de entrega no puede ser anterior a hoy
+  const hoy = new Date();
+  fechaEntrega.min = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+
+  // Muestra un mensaje de error o de éxito
+  function mostrarAviso(texto, tipo) {
+    aviso.textContent = texto;
+    aviso.className = tipo;
+    aviso.style.display = 'block';
+  }
+
+  // Guarda el carrito y lo vuelve a dibujar
+  function guardar() {
+    localStorage.setItem('carrito', JSON.stringify(carrito));
+    mostrarCarrito();
+  }
+
+  // Dibuja los productos del carrito y calcula el total
+  function mostrarCarrito() {
+    listaCarrito.innerHTML = '';
+    let total = 0;
+    if (carrito.length === 0) {
+      listaCarrito.textContent = 'Tu carrito está vacío.';
+    }
+    carrito.forEach((producto, indice) => {
+      total += producto.precio * producto.cantidad;
+
+      const fila = document.createElement('div');
+      fila.className = 'item';
+
+      const imagen = document.createElement('img');
+      imagen.src = producto.img;
+      imagen.alt = producto.nombre;
+
+      const info = document.createElement('div');
+      info.className = 'info';
+      const nombre = document.createElement('h3');
+      nombre.textContent = producto.nombre;
+      const precio = document.createElement('p');
+      precio.textContent = '$' + producto.precio.toLocaleString('es-CO');
+      info.append(nombre, precio);
+
+      const cantidad = document.createElement('input');
+      cantidad.type = 'number';
+      cantidad.min = 1;
+      cantidad.value = producto.cantidad;
+      cantidad.className = 'cantidad';
+      cantidad.addEventListener('change', () => {
+        carrito[indice].cantidad = Math.max(1, parseInt(cantidad.value) || 1);
+        guardar();
+      });
+
+      const quitar = document.createElement('button');
+      quitar.textContent = 'X';
+      quitar.addEventListener('click', () => {
+        carrito.splice(indice, 1);
+        guardar();
+      });
+
+      fila.append(imagen, info, cantidad, quitar);
+      listaCarrito.appendChild(fila);
+    });
+    totalElemento.textContent = total.toLocaleString('es-CO');
+  }
+
+  // Agrega un extra al carrito (si ya está, suma cantidad)
+  function agregarExtra(extra) {
+    const existente = carrito.find((item) => item.nombre === extra.nombre);
+    if (existente) {
+      existente.cantidad += 1;
+    } else {
+      carrito.push({ nombre: extra.nombre, precio: extra.precio, img: extra.imagen, cantidad: 1 });
+    }
+    guardar();
+  }
+
+  // Pide los extras a la API y los dibuja
+  async function cargarExtras() {
+    try {
+      const respuesta = await fetch('/api/extras');
+      const extras = await respuesta.json();
+      const contenedor = document.getElementById('extras');
+      extras.forEach((extra) => {
+        const tarjeta = document.createElement('div');
+        tarjeta.className = 'extra';
+        const imagen = document.createElement('img');
+        imagen.src = extra.imagen;
+        imagen.alt = extra.nombre;
+        imagen.className = 'imgExtra';
+        const texto = document.createElement('p');
+        texto.textContent = extra.nombre + ' - $' + extra.precio.toLocaleString('es-CO');
+        const boton = document.createElement('button');
+        boton.textContent = 'Agregar';
+        boton.addEventListener('click', () => agregarExtra(extra));
+        tarjeta.append(imagen, texto, boton);
+        contenedor.appendChild(tarjeta);
+      });
+    } catch (error) {
+      mostrarAviso('No se pudieron cargar los extras.', 'error');
+    }
+  }
+
+  // Envía el pedido a la API
+  document.getElementById('confirmar').addEventListener('click', async () => {
+    const datos = {
+      nombre: document.getElementById('nombre').value.trim(),
+      telefono: document.getElementById('telefono').value.trim(),
+      direccion: document.getElementById('direccion').value.trim(),
+      fechaEntrega: fechaEntrega.value,
+      items: carrito.map((item) => ({ nombre: item.nombre, cantidad: item.cantidad }))
+    };
+    try {
+      const respuesta = await fetch('/api/pedidos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') },
+        body: JSON.stringify(datos)
+      });
+      const resultado = await respuesta.json();
+      if (!respuesta.ok) {
+        mostrarAviso(resultado.mensaje, 'error');
+        return;
+      }
+      mostrarAviso('Pedido N.° ' + resultado.pedido.id + ' registrado. Total: $' +
+        resultado.pedido.total.toLocaleString('es-CO') + '. Entrega: ' + resultado.pedido.fechaEntrega, 'exito');
+      carrito = [];
+      guardar();
+    } catch (error) {
+      mostrarAviso('No se pudo conectar con el servidor.', 'error');
+    }
+  });
+
+  mostrarCarrito();
+  cargarExtras();
+</script>
+<script src="js/sesion.js"></script>
+</body>
+</html>
