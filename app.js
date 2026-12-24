@@ -35,9 +35,19 @@ function normalizar(texto) {
     return String(texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
-// Valida que el cuerpo tenga nombre y un precio numérico
+// Valida que el cuerpo tenga un nombre de texto y un precio numérico mayor que cero
 function productoValido(cuerpo) {
-    return Boolean(cuerpo && cuerpo.nombre && typeof cuerpo.precio === 'number');
+    if (!cuerpo || typeof cuerpo.nombre !== 'string' || cuerpo.nombre.trim() === '') {
+        return false;
+    }
+    return typeof cuerpo.precio === 'number' && Number.isFinite(cuerpo.precio) && cuerpo.precio > 0;
+}
+
+// Comprueba que una fecha AAAA-MM-DD exista de verdad (por ejemplo, rechaza 2027-02-31)
+function fechaExiste(texto) {
+    const [anio, mes, dia] = texto.split('-').map(Number);
+    const fecha = new Date(anio, mes - 1, dia);
+    return fecha.getFullYear() === anio && fecha.getMonth() === mes - 1 && fecha.getDate() === dia;
 }
 
 // Devuelve la fecha de hoy con formato AAAA-MM-DD (hora local)
@@ -89,6 +99,9 @@ function validarPedido(cuerpo) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(cuerpo.fechaEntrega || '')) {
         return 'Debe elegir una fecha de entrega valida';
     }
+    if (!fechaExiste(cuerpo.fechaEntrega)) {
+        return 'Debe elegir una fecha de entrega valida';
+    }
     if (cuerpo.fechaEntrega < fechaHoy()) {
         return 'La fecha de entrega no puede ser anterior a hoy';
     }
@@ -121,14 +134,18 @@ app.get('/api/productos', (req, res) => {
     res.status(200).json(resultado);
 });
 
-// CATÁLOGO: crear un producto nuevo
-app.post('/api/productos', (req, res) => {
+// CATÁLOGO: crear un producto nuevo (requiere sesión iniciada)
+app.post('/api/productos', requiereSesion, (req, res) => {
     if (!productoValido(req.body)) {
-        return res.status(400).json({ mensaje: 'Debe enviar nombre y precio numerico' });
+        return res.status(400).json({ mensaje: 'Debe enviar nombre y un precio numerico mayor que cero' });
+    }
+    const categoria = req.body.categoria || 'ramos';
+    if (!categorias.some((item) => item.id === categoria)) {
+        return res.status(400).json({ mensaje: 'La categoria no existe' });
     }
     const nuevo = {
         id: Date.now(),
-        categoria: req.body.categoria || 'ramos',
+        categoria: categoria,
         nombre: req.body.nombre,
         precio: req.body.precio,
         imagen: req.body.imagen || '',
@@ -151,6 +168,9 @@ app.post('/api/registro', (req, res) => {
     if (!nombre || !correo || !contrasena) {
         return res.status(400).json({ mensaje: 'Debe enviar nombre, correo y contrasena' });
     }
+    if (typeof nombre !== 'string' || typeof correo !== 'string' || typeof contrasena !== 'string') {
+        return res.status(400).json({ mensaje: 'Nombre, correo y contrasena deben ser texto' });
+    }
     if (!correoValido(correo)) {
         return res.status(400).json({ mensaje: 'El correo no es valido' });
     }
@@ -171,6 +191,9 @@ app.post('/api/login', (req, res) => {
     const { correo, contrasena } = req.body || {};
     if (!correo || !contrasena) {
         return res.status(400).json({ mensaje: 'Debe enviar correo y contrasena' });
+    }
+    if (typeof correo !== 'string' || typeof contrasena !== 'string') {
+        return res.status(400).json({ mensaje: 'Correo y contrasena deben ser texto' });
     }
     const usuario = usuarios.find((item) => item.correo === String(correo).trim().toLowerCase());
     if (!usuario || !iguales(usuario.hash, cifrar(contrasena, usuario.sal))) {

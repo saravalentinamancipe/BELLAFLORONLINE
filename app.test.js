@@ -17,6 +17,14 @@ const usuarioPrueba = { nombre: 'Sara Prueba', correo: 'sara@correo.com', contra
 const datosEntrega = { nombre: 'Sara Prueba', telefono: '3001234567', direccion: 'Calle 1 # 2-3' };
 let token = '';
 
+// Crea un usuario nuevo y devuelve su token (crear productos exige sesión iniciada)
+async function obtenerToken() {
+    const correo = 'productos' + Date.now() + '@correo.com';
+    await request(app).post('/api/registro').send({ nombre: 'Sara Productos', correo, contrasena: 'clave123' });
+    const login = await request(app).post('/api/login').send({ correo, contrasena: 'clave123' });
+    return login.body.token;
+}
+
 describe('Catálogo y página principal', () => {
     test('GET /api/categorias devuelve 8 categorías', async () => {
         const res = await request(app).get('/api/categorias');
@@ -50,13 +58,22 @@ describe('Catálogo y página principal', () => {
         expect(res.body).toHaveLength(8);
     });
 
-    test('POST /api/productos crea un producto (201)', async () => {
+    test('POST /api/productos sin sesión devuelve 401', async () => {
         const res = await request(app).post('/api/productos').send({ nombre: 'Ramo prueba', precio: 50000 });
+        expect(res.statusCode).toBe(401);
+    });
+
+    test('POST /api/productos crea un producto con sesión (201)', async () => {
+        const tokenProductos = await obtenerToken();
+        const res = await request(app).post('/api/productos').set('Authorization', 'Bearer ' + tokenProductos)
+            .send({ nombre: 'Ramo prueba', precio: 50000 });
         expect(res.statusCode).toBe(201);
     });
 
     test('POST /api/productos sin precio devuelve 400', async () => {
-        const res = await request(app).post('/api/productos').send({ nombre: 'Sin precio' });
+        const tokenProductos = await obtenerToken();
+        const res = await request(app).post('/api/productos').set('Authorization', 'Bearer ' + tokenProductos)
+            .send({ nombre: 'Sin precio' });
         expect(res.statusCode).toBe(400);
     });
 });
